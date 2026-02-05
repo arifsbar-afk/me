@@ -1,0 +1,2293 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>RAREKAP – Disnakertrans Kabupaten Garut</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+:root{
+  --bg:#f8fafc;
+  --card:#ffffff;
+  --text:#0f172a;
+  --muted:#64748b;
+  --border:#e5e7eb;
+  --accent:#2563eb;
+  --accent-soft:#eef2ff;
+  --radius:18px;
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial;
+  background:var(--bg);
+  color:var(--text);
+  height:100vh;
+  overflow:hidden;
+}
+
+/* ===== LAYOUT ===== */
+.app{
+  display:grid;
+  grid-template-columns:260px 1fr 320px;
+  height:100vh;
+}
+
+/* ===== SIDEBAR LEFT ===== */
+.sidebar{
+  background:#fff;
+  border-right:1px solid var(--border);
+  padding:24px;
+}
+.brand{
+  display:flex;
+  align-items:center;
+  justify-content:flex-start;   /* BUKAN center */
+  padding-left:0px;            /* sejajar dengan menu */
+  margin:20px 0 32px;
+}
+
+.brand-logo{
+  height:48px;
+  width:auto;
+}
+
+
+.nav a{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:12px 14px;
+  border-radius:14px;
+  margin-bottom:8px;
+  cursor:pointer;
+  transition:.2s;
+}
+.nav a:hover{background:#f1f5f9}
+.nav a.active{
+  background:var(--accent-soft);
+  color:var(--accent);
+  font-weight:600;
+}
+
+/* ===== MAIN ===== */
+.feed{
+  padding:32px;
+  overflow-y:auto;
+}
+.card{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  margin-bottom:24px;
+}
+.card-header{
+  padding:18px 20px;
+  font-weight:600;
+  border-bottom:1px solid var(--border);
+}
+.card-body{padding:20px}
+.btn{
+  padding:10px 18px;
+  border-radius:999px;
+  border:none;
+  background:var(--accent);
+  color:#fff;
+  cursor:pointer;
+}
+
+/* ===== RIGHT ===== */
+.right{
+  background:#fff;
+  border-left:1px solid var(--border);
+  padding:28px;
+}
+.logo-box{text-align:center}
+.logo-box img{width:96px;margin-bottom:12px}
+.logo-box strong{display:block}
+.logo-box span{font-size:14px;color:var(--muted)}
+/* ===== ALAMAT LAYOUT FINAL ===== */
+.alamat-wrapper{
+  margin-top:10px;
+  text-align:center;
+}
+
+/* teks alamat di luar peta */
+.alamat-text{
+  font-size:14px;
+  font-weight:500;
+  line-height:1.6;
+  color:#0f172a;
+  margin-bottom:12px;
+}
+
+.alamat-map{
+  display:block;
+  width:100%;
+  height:86px;              /* ⬅ ini tinggi yang pas dengan kartu status */
+  border-radius:22px;
+  margin:12px 0 0;
+
+  background:url('auth/maps.png') center/cover no-repeat;
+
+  box-shadow:
+    0 10px 26px rgba(0,0,0,.08),
+    0 20px 50px rgba(0,0,0,.10);
+
+  transition:.35s cubic-bezier(.34,1.56,.64,1);
+}
+
+.alamat-map:hover{
+  transform:translateY(-4px) scale(1.02);
+  box-shadow:
+    0 14px 34px rgba(0,0,0,.12),
+    0 26px 60px rgba(0,0,0,.14);
+}
+
+
+
+.info{
+  margin-top:28px;
+  font-size:14px;
+  color:var(--muted);
+  line-height:1.6;
+}
+
+/* ===== SKELETON ===== */
+.skeleton{
+  background:linear-gradient(90deg,#eee,#f5f5f5,#eee);
+  background-size:200% 100%;
+  animation:shimmer 1.2s infinite;
+  border-radius:12px;
+}
+@keyframes shimmer{
+  0%{background-position:200%}
+  100%{background-position:-200%}
+}
+
+/* ===== FOTO SLIDER ===== */
+.slider{
+  position:relative;
+  overflow:hidden;
+  border-radius:var(--radius);
+}
+.slider img{
+  width:100%;
+  height:320px;
+  object-fit:cover;
+  opacity:0;
+  transition:opacity .6s ease;
+}
+.slider img.show{opacity:1}
+
+/* ===== PAGINATION ===== */
+.pagination{
+  display:flex;
+  gap:10px;
+  justify-content:center;
+}
+.pagination button{
+  padding:8px 14px;
+  border-radius:999px;
+  border:1px solid var(--border);
+  background:#fff;
+  cursor:pointer;
+}
+
+/* ===== MODAL ===== */
+.modal{
+  position:fixed;
+  inset:0;
+  background:rgba(15,23,42,.4);
+  display:none;
+  align-items:center;
+  justify-content:center;
+}
+.modal.show{display:flex}
+.modal-box{
+  background:#fff;
+  width:100%;
+  max-width:420px;
+  border-radius:22px;
+  padding:24px;
+}
+.modal-box input,.modal-box textarea{
+  width:100%;
+  padding:10px;
+  border-radius:12px;
+  border:1px solid var(--border);
+  margin-bottom:12px;
+}
+
+/* ===== MOBILE ===== */
+@media(max-width:900px){
+  .app{grid-template-columns:1fr}
+  .sidebar,.right{display:none}
+  body{overflow:auto}
+}
+   /* ===== RSS ===== */
+.info-feed{
+  margin-top:24px;
+  border:1px solid var(--border);
+  border-radius:16px;
+  padding:16px;
+}
+.info-feed h4{margin:0 0 12px}
+.rss-item{
+  font-size:14px;
+  padding:10px;
+  border-radius:12px;
+  background:#f8fafc;
+  margin-bottom:8px;
+  cursor:pointer;
+}
+.rss-item small{
+  display:block;
+  margin-top:6px;
+  color:var(--muted);
+}
+.rss-badge{
+  font-size:11px;
+  background:#ef4444;
+  color:#fff;
+  padding:2px 8px;
+  border-radius:999px;
+  margin-left:6px;
+}
+/* ===== FIX MODAL RSS ===== */
+#rssModal{
+  z-index:9999;
+}
+
+#rssModal .modal-box{
+  max-width:640px;
+  width:90%;
+  max-height:80vh;
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+}
+
+#rssModalContent{
+  overflow-y:auto;
+  padding-right:6px;
+  margin-top:12px;
+}
+
+/* scroll halus */
+#rssModalContent::-webkit-scrollbar{
+  width:6px;
+}
+#rssModalContent::-webkit-scrollbar-thumb{
+  background:#c7d2fe;
+  border-radius:10px;
+}
+
+/* item di modal */
+.rss-modal-item{
+  font-size:14px;
+  line-height:1.6;
+  margin-bottom:16px;
+}
+.rss-modal-item strong{
+  display:block;
+  margin-bottom:4px;
+  color:#1e3a8a;
+}
+/* ===== MODAL APPLY CLOSE ===== */
+.modal-header{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:12px;
+}
+
+.modal-close{
+  background:transparent;
+  border:none;
+  font-size:20px;
+  cursor:pointer;
+  color:#64748b;
+}
+.modal-close:hover{
+  color:#ef4444;
+}
+   
+/* anti spam */
+.btn[disabled]{
+  background:#cbd5e1 !important;
+  cursor:not-allowed;
+}
+.apply-info{
+  font-size:13px;
+  color:#64748b;
+  margin-top:8px;
+}
+   
+/* ===============================
+   HUB KAMI – ISOLATED STYLE
+================================ */
+
+#hubkami-fab{
+  position:fixed;
+  right:22px;
+  bottom:22px;
+
+  display:flex;
+  align-items:center;
+  gap:10px;
+
+  padding:14px 20px;
+  background:#2563eb;
+  color:#fff;
+
+  border-radius:999px;
+  font-size:14px;
+  font-weight:600;
+
+  box-shadow:0 12px 28px rgba(37,99,235,.45);
+  cursor:pointer;
+  z-index:5000;
+}
+
+#hubkami-fab:hover{
+  background:#1e40af;
+}
+
+.hubkami-icon{
+  font-size:18px;
+}
+
+.hubkami-text{
+  white-space:nowrap;
+}
+
+/* overlay */
+#hubkami-overlay{
+  position:fixed;
+  inset:0;
+  background:rgba(15,23,42,.4);
+  display:none;
+  align-items:center;
+  justify-content:center;
+  z-index:6000;
+}
+
+#hubkami-overlay.show{
+  display:flex;
+}
+
+/* panel */
+.hubkami-panel{
+  width:90%;
+  max-width:360px;
+  background:#fff;
+  border-radius:18px;
+  overflow:hidden;
+  box-shadow:0 20px 50px rgba(0,0,0,.25);
+}
+
+/* header */
+.hubkami-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:16px 20px;
+  border-bottom:1px solid #e5e7eb;
+}
+
+.hubkami-header button{
+  background:none;
+  border:none;
+  font-size:20px;
+  cursor:pointer;
+  color:#64748b;
+}
+
+/* item */
+.hubkami-item{
+  display:flex;
+  gap:12px;
+  padding:14px 20px;
+  cursor:pointer;
+  border-bottom:1px solid #e5e7eb;
+}
+
+.hubkami-item:last-child{
+  border-bottom:none;
+}
+
+.hubkami-item small{
+  display:block;
+  font-size:12px;
+  color:#64748b;
+}
+
+.hubkami-item:hover{
+  background:#f8fafc;
+}
+
+  
+/* ================= KPI SECTION ================= */
+
+.kpi-section{
+  margin-top:26px;
+}
+
+/* GRID */
+.kpi-grid{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:18px;
+}
+
+/* ================= KPI CARD ================= */
+
+.kpi-card{
+  position:relative;
+  padding:20px 22px;
+  border-radius:20px;
+  color:#fff;
+  overflow:hidden;
+  background:linear-gradient(135deg,var(--c1),var(--c2));
+  box-shadow:
+    0 10px 30px rgba(15,23,42,.25),
+    inset 0 0 0 1px rgba(255,255,255,.08);
+  animation:fadeUp .5s ease both;
+}
+
+/* glow bubble */
+.kpi-card::after{
+  content:"";
+  position:absolute;
+  width:140px;
+  height:140px;
+  right:-40px;
+  top:-40px;
+  background:rgba(255,255,255,.08);
+  border-radius:50%;
+}
+
+/* HEADER */
+.kpi-head{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  font-size:14px;
+  opacity:.95;
+}
+
+/* ICON */
+.kpi-icon{
+  font-size:22px;
+  background:rgba(255,255,255,.15);
+  width:42px;
+  height:42px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  border-radius:14px;
+}
+
+/* VALUE */
+.kpi-value{
+  font-size:34px;
+  font-weight:800;
+  margin-top:12px;
+  letter-spacing:.5px;
+}
+
+.kpi-unit{
+  font-size:14px;
+  margin-left:6px;
+  opacity:.85;
+}
+
+/* SUB */
+.kpi-sub{
+  margin-top:8px;
+  font-size:12px;
+  opacity:.8;
+}
+
+/* ================= CHART ================= */
+
+.kpi-chart{
+  margin-top:26px;
+  padding:22px;
+  border-radius:22px;
+  background:linear-gradient(135deg,#0f172a,#020617);
+  box-shadow:0 14px 40px rgba(2,6,23,.45);
+}
+
+.kpi-chart h4{
+  color:#e5e7eb;
+  font-size:14px;
+  margin:0 0 14px;
+}
+.kpi-filter{
+  display:flex;
+  gap:10px;
+  margin-bottom:14px;
+  flex-wrap:wrap;
+}
+.kpi-filter select{
+  padding:6px 10px;
+  border-radius:8px;
+  border:1px solid #334155;
+  background:#0f172a;
+  color:#fff;
+  font-size:12px;
+}
+
+/* ================= ANIMATION ================= */
+
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(14px)}
+  to{opacity:1;transform:none}
+}
+
+/* ================= RESPONSIVE ================= */
+
+@media(max-width:700px){
+  .kpi-grid{
+    grid-template-columns:1fr;
+  }
+}
+/* ===== IG STYLE POST (KHUSUS FOTO KEGIATAN) ===== */
+
+.ig-post{
+  background:#fff;
+  border:1px solid var(--border);
+  border-radius:18px;
+  margin-bottom:24px;
+  box-shadow:0 8px 24px rgba(15,23,42,.08);
+  overflow:hidden;
+}
+
+/* header */
+.ig-header{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:14px 16px;
+}
+
+.ig-avatar{
+  width:38px;
+  height:38px;
+  border-radius:50%;
+  object-fit:cover;
+}
+
+.ig-user{
+  font-weight:600;
+  font-size:14px;
+}
+
+.ig-time{
+  font-size:12px;
+  color:var(--muted);
+}
+
+/* image */
+.ig-image{
+  width:100%;
+  max-height:520px;
+  object-fit:cover;
+  display:block;
+}
+
+/* footer */
+.ig-footer{
+  padding:12px 16px;
+  font-size:13px;
+  color:var(--muted);
+}
+/* ================= VISION OS MOTION SYSTEM ================= */
+:root{
+  --ease-vision:cubic-bezier(.34,1.56,.64,1);
+}
+
+/* ========= FLOATING CARD FEEL ========= */
+.card{
+  transition:
+    transform .45s var(--ease-vision),
+    box-shadow .35s ease,
+    background .35s ease;
+}
+
+.card:hover{
+  transform:translateY(-6px);
+  box-shadow:
+    0 12px 28px rgba(0,0,0,.12),
+    0 28px 60px rgba(0,0,0,.18);
+}
+
+/* ========= KPI CARD GOD LEVEL ========= */
+.kpi-card{
+  transition:
+    transform .5s var(--ease-vision),
+    box-shadow .4s ease,
+    filter .3s ease;
+}
+
+/* BOUNCE LIFT */
+.kpi-card:hover{
+  transform:translateY(-8px) scale(1.03);
+  box-shadow:
+    0 18px 40px rgba(0,0,0,.28),
+    0 30px 70px rgba(0,0,0,.35);
+  filter:brightness(1.05);
+}
+
+/* ICON FLOAT */
+.kpi-card:hover .kpi-icon{
+  transform:translateY(-4px) scale(1.12);
+  transition:.4s var(--ease-vision);
+}
+
+/* NUMBER POP */
+.kpi-card:hover .kpi-value{
+  transform:scale(1.06);
+  transition:.4s var(--ease-vision);
+}
+
+/* GLOW BREATH */
+.kpi-card::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  border-radius:inherit;
+  background:radial-gradient(circle at 30% 20%, rgba(255,255,255,.18), transparent 60%);
+  opacity:0;
+  transition:.5s ease;
+}
+
+.kpi-card:hover::before{
+  opacity:1;
+}
+
+/* ========= BUTTON APPLE PRESS ========= */
+.btn{
+  transition:
+    transform .25s var(--ease-vision),
+    box-shadow .25s ease;
+}
+
+.btn:hover{
+  transform:translateY(-2px);
+  box-shadow:0 10px 22px rgba(37,99,235,.35);
+}
+
+.btn:active{
+  transform:scale(.92);
+}
+
+/* ========= IG POST DEPTH ========= */
+.ig-post{
+  transition:
+    transform .45s var(--ease-vision),
+    box-shadow .35s ease;
+}
+
+.ig-post:hover{
+  transform:translateY(-5px);
+  box-shadow:
+    0 16px 40px rgba(15,23,42,.18),
+    0 30px 70px rgba(0,0,0,.22);
+}
+
+/* ========= NAV HOVER ========= */
+.nav a{
+  transition:
+    transform .25s var(--ease-vision),
+    background .25s ease;
+}
+
+.nav a:hover{
+  transform:translateX(4px);
+}
+
+/* ========= MODAL POP ========= */
+.modal-box{
+  animation:visionPop .5s var(--ease-vision);
+}
+
+@keyframes visionPop{
+  from{
+    transform:scale(.86) translateY(20px);
+    opacity:0;
+  }
+  to{
+    transform:none;
+    opacity:1;
+  }
+}
+/* CENTER HERO WELCOME */
+.card.welcome{
+  text-align:center;
+}
+
+.card.welcome .card-header{
+  font-size:22px;
+  font-weight:700;
+}
+
+.card.welcome .card-body{
+  font-size:15px;
+  color:var(--muted);
+}
+/* ===== LUXURY LIVING TITLE (HALUS & MAHAL) ===== */
+.card-header.welcome-title{
+  font-size:26px;
+  font-weight:700;
+  text-align:center;
+  position:relative;
+  letter-spacing:.5px;
+
+  /* warna dasar netral premium */
+  color:#0f172a;
+
+  /* subtle depth */
+  text-shadow:
+    0 1px 0 #fff,
+    0 8px 18px rgba(0,0,0,.08);
+
+  animation:titleFloat 6s ease-in-out infinite;
+}
+
+/* ambient light halus, bukan glow */
+.card-header.welcome-title::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  border-radius:inherit;
+  background:linear-gradient(
+    120deg,
+    transparent 30%,
+    rgba(249,115,22,.08) 50%,
+    transparent 70%
+  );
+  background-size:200% 100%;
+  animation:shinePass 8s linear infinite;
+  pointer-events:none;
+}
+
+/* gerak hidup pelan */
+@keyframes titleFloat{
+  0%,100%{transform:translateY(0)}
+  50%{transform:translateY(-3px)}
+}
+
+/* cahaya lewat halus */
+@keyframes shinePass{
+  0%{background-position:200% 0}
+  100%{background-position:-200% 0}
+}
+/* ===== FLOATING GLASS SIDEBAR ===== */
+.sidebar,
+.right{
+  position:relative;
+  margin:18px 12px;
+  border-radius:28px;
+  overflow:hidden;
+
+  background:rgba(255,255,255,.75);
+  backdrop-filter:blur(18px) saturate(160%);
+  -webkit-backdrop-filter:blur(18px) saturate(160%);
+
+  box-shadow:
+    0 10px 30px rgba(0,0,0,.08),
+    0 30px 60px rgba(0,0,0,.12);
+}
+
+/* biar gak mentok atas bawah */
+.app{
+  padding:10px 0;
+}
+/* hide scrollbar */
+.feed{
+  scrollbar-width:none;
+}
+.feed::-webkit-scrollbar{
+  display:none;
+}
+/* smooth scroll motion */
+.feed{
+  scroll-behavior:smooth;
+  perspective:1px;
+}
+
+/* content naik turun halus saat scroll */
+.card,
+.kpi-card,
+.ig-post{
+  transform:translateZ(0);
+  transition:transform .4s cubic-bezier(.34,1.56,.64,1);
+}
+
+.feed:active .card,
+.feed:active .kpi-card,
+.feed:active .ig-post{
+  transform:translateY(-2px);
+}
+ /* ================================
+   META / SILICON VALLEY SIDEBAR MOSAIC
+   ================================ */
+
+.sidebar{
+  position:relative;
+  overflow:hidden;
+  background:#f8fafc;
+}
+
+/* layer background soft */
+.sidebar::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:
+    radial-gradient(circle at 20% 15%, rgba(37,99,235,.12) 0 60px, transparent 61px),
+    radial-gradient(circle at 85% 30%, rgba(14,165,233,.10) 0 50px, transparent 51px),
+    linear-gradient(135deg, rgba(37,99,235,.06) 0 40%, transparent 40% 100%);
+  z-index:0;
+}
+
+/* MOSAIC BLOCKS — START FROM BOTTOM */
+.sidebar::after{
+  content:"";
+  position:absolute;
+  left:0;
+  bottom:0;
+
+  width:100%;          /* ⬅ IKUT LEBAR SIDEBAR */
+  height:420px;        /* atur tinggi sesuai proporsi gambar */
+
+  background:url('/auth/sidebar.png') center bottom no-repeat;
+  background-size:contain;   /* ⬅ GAMBAR TIDAK KE POTONG */
+
+  opacity:1;
+  z-index:0;
+  pointer-events:none;
+}
+
+/* ===============================
+   SIDEBAR MENU – MOSAIC PALETTE
+   =============================== */
+
+/* default text biar lebih tegas */
+.sidebar .nav a{
+  color:#1e293b;
+  font-weight:500;
+}
+
+/* HOVER */
+.sidebar .nav a:hover{
+  background:linear-gradient(90deg,#e0f2fe,#f0f9ff);
+  color:#0ea5e9;
+  transform:translateX(4px);
+}
+
+/* ACTIVE (Beranda yg nyala) */
+.sidebar .nav a.active{
+  background:linear-gradient(135deg,#2563eb,#1e40af);
+  color:#ffffff !important;
+  box-shadow:0 6px 16px rgba(37,99,235,.35);
+}
+
+/* ICON ikut terang */
+.sidebar .nav a.active span,
+.sidebar .nav a.active i{
+  filter:brightness(1.4);
+}
+
+/* efek glass biar nyatu sama mosaic */
+.sidebar .nav a{
+  backdrop-filter:blur(4px);
+  border:1px solid rgba(255,255,255,.5);
+  transition:all .25s ease;
+}  
+/* ===============================
+   RIGHT SIDEBAR – GLASS PREMIUM
+   =============================== */
+
+.right{
+  background:rgba(255,255,255,.55);
+  backdrop-filter:blur(18px) saturate(140%);
+  -webkit-backdrop-filter:blur(18px) saturate(140%);
+  border-left:1px solid rgba(255,255,255,.6);
+  box-shadow:
+    inset 0 1px rgba(255,255,255,.7),
+    0 20px 50px rgba(15,23,42,.08);
+}
+
+/* card info di dalam jadi soft glass */
+.right .info-feed{
+  background:rgba(255,255,255,.6);
+  backdrop-filter:blur(12px);
+  border:1px solid rgba(255,255,255,.7);
+  box-shadow:0 10px 30px rgba(0,0,0,.05);
+}
+
+/* item rss */
+.right .rss-item{
+  background:rgba(255,255,255,.65);
+  backdrop-filter:blur(10px);
+  border:1px solid rgba(255,255,255,.6);
+  transition:.25s ease;
+}
+
+.right .rss-item:hover{
+  background:rgba(255,255,255,.85);
+  transform:translateY(-2px);
+  box-shadow:0 6px 14px rgba(0,0,0,.08);
+}
+
+/* logo box biar nyatu */
+.right .logo-box{
+  background:rgba(255,255,255,.5);
+  border-radius:18px;
+  padding:18px;
+  backdrop-filter:blur(10px);
+  border:1px solid rgba(255,255,255,.6);
+}
+/* ===== CONTAINER BAWAH SIDEBAR ===== */
+.sidebar-brand-row{
+  display:flex;
+  align-items:flex-end;   /* rata bawah biar garis sejajar */
+  justify-content:center;
+  gap:16px;
+  padding:10px 0 4px;
+}
+
+/* GARUT — PERKECIL VISUALNYA */
+.logo-garut{
+  height:52px;        /* lebih kecil dari banner */
+  width:auto;
+  transform:translateY(6px);  /* turunin dikit biar sejajar optik */
+}
+
+/* BANNER BERAKHLAK */
+.logo-banner{
+  height:60px;
+  width:auto;
+}
+/* ===============================
+   SIDEBAR BOTTOM LOGOS (SAFE HTML)
+================================ */
+
+.sidebar{
+  display:flex;
+  flex-direction:column;
+}
+
+.nav{
+  flex:1; /* dorong logo ke bawah */
+}
+
+.sidebar-logos{
+  margin-top:18px;
+  padding:12px 0;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:12px;
+
+  /* efek timbul */
+  filter:drop-shadow(0 8px 16px rgba(0,0,0,.25));
+}
+
+.logo-banner{
+  width:100%;
+  max-width:200px;
+  height:auto;
+  position:relative;
+  z-index:2;
+
+  /* efek timbul tegas */
+  filter:
+    contrast(1.08)
+    saturate(1.05)
+    drop-shadow(0 6px 12px rgba(0,0,0,.35))
+    drop-shadow(0 14px 26px rgba(0,0,0,.25));
+
+  transition:
+    transform .35s cubic-bezier(.34,1.56,.64,1),
+    filter .35s ease;
+}
+
+.logo-banner:hover{
+  transform:translateY(-5px) scale(1.06);
+
+  filter:
+    contrast(1.1)
+    saturate(1.08)
+    drop-shadow(0 10px 18px rgba(0,0,0,.45))
+    drop-shadow(0 22px 40px rgba(0,0,0,.35));
+}
+
+
+/* efek hover biar hidup */
+.logo-banner:hover{
+  transform:translateY(-4px) scale(1.05);
+  filter:
+    drop-shadow(0 6px 14px rgba(0,0,0,.35))
+    drop-shadow(0 16px 35px rgba(0,0,0,.25));
+}
+
+/* ===============================
+   RAREKAP LOGO — HOVER 3D ONLY
+================================ */
+
+/* kondisi normal: polos */
+.brand-logo{
+  position:relative;
+  z-index:2;
+  transition:
+    transform .5s cubic-bezier(.34,1.56,.64,1),
+    filter .5s ease;
+}
+
+/* highlight layer (mati dulu) */
+.brand-logo::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  opacity:0;
+  background:linear-gradient(
+    150deg,
+    rgba(255,255,255,.9) 0%,
+    rgba(255,255,255,.45) 25%,
+    transparent 50%
+  );
+  mix-blend-mode:overlay;
+}
+
+/* ================= HOVER EFFECT ================= */
+
+.brand-logo:hover{
+  transform:translateY(-6px) scale(1.07);
+
+  /* extrude depth bertingkat */
+  filter:
+    drop-shadow(0 1px 0 rgba(255,255,255,.95))  /* emboss light */
+    drop-shadow(0 2px 0 rgba(0,0,0,.05))
+    drop-shadow(0 3px 0 rgba(0,0,0,.06))
+    drop-shadow(0 4px 0 rgba(0,0,0,.07))
+    drop-shadow(0 6px 4px rgba(0,0,0,.12))   /* contact */
+    drop-shadow(0 18px 26px rgba(0,0,0,.22)); /* depth */
+}
+
+/* gloss muncul pas hover */
+.brand-logo:hover::after{
+  opacity:.6;
+  animation:logoGloss 2.2s linear infinite;
+}
+
+/* animasi cahaya lewat */
+@keyframes logoGloss{
+  0%{background-position:200% 0}
+  100%{background-position:-200% 0}
+}
+/* ===============================
+   RAREKAP LOGO — WHISK ENERGY FX
+================================ */
+
+/* bungkus biar ada layer animasi */
+.brand{
+  position:relative;
+  isolation:isolate;
+}
+
+/* swirl layer */
+.brand::before{
+  content:"";
+  position:absolute;
+  left:50%;
+  top:50%;
+  width:140px;
+  height:140px;
+  transform:translate(-50%,-50%);
+  border-radius:50%;
+  z-index:0;
+
+  background:
+    conic-gradient(
+      from 0deg,
+      rgba(37,99,235,.0) 0deg,
+      rgba(37,99,235,.25) 40deg,
+      rgba(249,115,22,.35) 90deg,
+      rgba(14,165,233,.25) 160deg,
+      rgba(37,99,235,.0) 220deg
+    );
+
+  filter:blur(14px);
+  animation:rareWhisk 6s linear infinite;
+  opacity:.8;
+}
+
+/* cahaya pulse halus */
+.brand::after{
+  content:"";
+  position:absolute;
+  left:50%;
+  top:50%;
+  width:110px;
+  height:110px;
+  transform:translate(-50%,-50%);
+  border-radius:50%;
+  background:radial-gradient(circle, rgba(255,255,255,.6), transparent 65%);
+  z-index:0;
+  animation:rarePulse 3.5s ease-in-out infinite;
+}
+
+/* logo tetap di atas */
+.brand-logo{
+  position:relative;
+  z-index:2;
+}
+
+/* rotasi whisk */
+@keyframes rareWhisk{
+  from{ transform:translate(-50%,-50%) rotate(0deg); }
+  to{ transform:translate(-50%,-50%) rotate(360deg); }
+}
+
+/* pulse glow */
+@keyframes rarePulse{
+  0%,100%{ opacity:.5; transform:translate(-50%,-50%) scale(.95); }
+  50%{ opacity:.9; transform:translate(-50%,-50%) scale(1.05); }
+}
+.kpi-bidang{
+  font-size:12px;
+  opacity:.85;
+  font-weight:500;
+}
+.kpi-sub{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  flex-wrap:wrap;
+}
+/* ================================
+   FIX SIDEBAR MOSAIC OVERLAP
+================================ */
+
+/* pastikan konten sidebar di atas layer mosaic */
+.sidebar > * {
+  position: relative;
+  z-index: 2;
+}
+
+/* turunkan layer mosaic */
+.sidebar::before,
+.sidebar::after {
+  z-index: 0 !important;
+  pointer-events: none;
+}
+/* =========================================
+   STATUS LAMARAN — VISION GLOW CARD
+========================================= */
+
+.apply-status-box{
+  position:relative;
+  overflow:hidden;
+
+  margin:26px 0 18px;
+  padding:20px;
+
+  border-radius:22px;
+  cursor:pointer;
+
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:4px;
+
+  background:#ffffff;
+  color:#0f172a;
+
+  box-shadow:
+    0 10px 26px rgba(0,0,0,.08),
+    0 20px 50px rgba(0,0,0,.10);
+
+  transition:.35s cubic-bezier(.34,1.56,.64,1);
+}
+
+/* floating */
+.apply-status-box:hover{
+  transform:translateY(-4px) scale(1.02);
+  box-shadow:
+    0 14px 34px rgba(0,0,0,.12),
+    0 26px 60px rgba(0,0,0,.14);
+}
+
+/* ===== GLOW ENERGY DALAM CARD ===== */
+.apply-status-box::before{
+  content:"";
+  position:absolute;
+  inset:-40%;
+
+  background:
+    radial-gradient(circle at 30% 30%, rgba(37,99,235,.35), transparent 55%),
+    radial-gradient(circle at 70% 70%, rgba(249,115,22,.35), transparent 55%);
+
+  filter:blur(40px);
+  opacity:.6;
+
+  animation:energyMove 8s linear infinite;
+  pointer-events:none;
+}
+
+/* layer atas biar teks tetap tajam */
+.apply-status-box > *{
+  position:relative;
+  z-index:2;
+}
+
+/* ===== TEXT ===== */
+.as-title{
+  font-size:16px;
+  font-weight:800;
+  letter-spacing:.2px;
+}
+
+.as-sub{
+  font-size:12px;
+  color:#64748b;
+  font-weight:500;
+}
+
+/* ===== ANIMASI MUTER HALUS ===== */
+@keyframes energyMove{
+  0%   {transform:rotate(0deg) scale(1);}
+  50%  {transform:rotate(180deg) scale(1.15);}
+  100% {transform:rotate(360deg) scale(1);}
+}
+/* ===== RIGHT SIDEBAR SCROLL FIX ===== */
+.right{
+  height:100vh;          /* full tinggi layar */
+  overflow-y:auto;       /* aktifkan scroll vertikal */
+  overflow-x:hidden;
+}
+
+/* sembunyikan scrollbar tapi tetap bisa discroll */
+.right{
+  scrollbar-width:none;          /* Firefox */
+}
+.right::-webkit-scrollbar{
+  display:none;                  /* Chrome, Edge, Safari */
+}
+.btn-outline{
+  background:#fff;
+  color:#2563eb;
+  border:1px solid #2563eb;
+  text-decoration:none;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+
+.btn-outline:hover{
+  background:#eef2ff;
+}
+/* ===== KPI SUB FINAL LAYOUT FIX ===== */
+.kpi-sub{
+  margin-top:12px;
+  font-size:12px;
+  line-height:1.5;
+  opacity:.9;
+
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:2px;
+}
+
+/* baris pertama (submit + bidang) */
+.kpi-sub .row-top{
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+}
+
+/* biar teks panjang gak nembus */
+.kpi-sub span{
+  white-space:normal;
+  word-break:break-word;
+}
+/* =========================================
+   GRID AUTO BALANCE (NO LEFT HEAVY)
+========================================= */
+
+.feed.grid-2{
+  display:grid !important;
+  grid-template-columns:repeat(auto-fit,minmax(320px,1fr)) !important;
+  gap:28px !important;
+  align-items:start !important;
+  padding-bottom:40px;
+}
+
+/* mobile tetap 1 */
+@media(max-width:700px){
+  .feed.grid-2{
+    grid-template-columns:1fr !important;
+  }
+}
+
+/* =========================================
+   CARD STYLE
+========================================= */
+
+.feed.grid-2 > .card{
+  margin:0 !important;
+  position:relative;
+  border-radius:20px;
+  background:#ffffff;
+  border:1px solid #e2e8f0;
+
+  box-shadow:
+    0 6px 18px rgba(15,23,42,.06),
+    0 14px 34px rgba(15,23,42,.08);
+
+  transition:
+    transform .28s cubic-bezier(.22,.61,.36,1),
+    box-shadow .28s ease,
+    border-color .28s ease;
+
+  animation:cardEnter .5s cubic-bezier(.34,1.56,.64,1) both;
+}
+
+/* stagger */
+.feed.grid-2 > .card:nth-child(2){animation-delay:.05s}
+.feed.grid-2 > .card:nth-child(3){animation-delay:.1s}
+.feed.grid-2 > .card:nth-child(4){animation-delay:.15s}
+.feed.grid-2 > .card:nth-child(5){animation-delay:.2s}
+
+/* hover */
+.feed.grid-2 > .card:hover{
+  transform:translateY(-6px);
+  box-shadow:
+    0 14px 30px rgba(15,23,42,.12),
+    0 24px 50px rgba(15,23,42,.14);
+}
+
+/* click */
+.feed.grid-2 > .card:active{
+  transform:scale(.98);
+}
+
+/* header/body */
+.feed.grid-2 .card-header{
+  font-size:16px;
+  font-weight:700;
+  padding:16px 18px;
+  border-bottom:1px solid #edf2f7;
+  background:#f8fafc;
+}
+
+.feed.grid-2 .card-body{
+  padding:16px 18px 20px;
+  font-size:14px;
+  line-height:1.6;
+  color:#334155;
+}
+
+/* =========================================
+   BUTTON
+========================================= */
+
+.feed.grid-2 .btn{
+  margin-top:12px;
+  border-radius:999px;
+  transition:transform .18s ease, box-shadow .18s ease;
+}
+
+.feed.grid-2 .btn:hover{
+  transform:translateY(-2px);
+  box-shadow:0 8px 18px rgba(37,99,235,.25);
+}
+
+.feed.grid-2 .btn:active{
+  transform:scale(.93);
+}
+
+/* =========================================
+   PAGINATION (NAIKIN POSISI)
+========================================= */
+
+.feed.grid-2 .pagination{
+  grid-column:1/-1 !important;
+  display:flex;
+  justify-content:center;
+  gap:14px;
+  margin-top:6px;   /* naik */
+  padding-top:4px;
+}
+
+.feed.grid-2 .pagination button{
+  padding:8px 16px;
+  border-radius:999px;
+  border:1px solid #cbd5e1;
+  background:#fff;
+  transition:.2s;
+}
+
+.feed.grid-2 .pagination button:hover{
+  background:#eef2ff;
+}
+
+/* =========================================
+   ENTER ANIMATION (JITTER POP)
+========================================= */
+
+@keyframes cardEnter{
+  0%{opacity:0; transform:translateY(25px) scale(.96)}
+  60%{opacity:1; transform:translateY(-4px) scale(1.02)}
+  100%{transform:none}
+}
+
+</style>
+</head>
+<!-- ===== RAREKAP GLOBAL FAVICON ===== -->
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon/favicon-16x16.png">
+<link rel="shortcut icon" href="/assets/favicon/favicon.ico">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/favicon/apple-touch-icon.png">
+
+
+  <script>
+if (window.innerWidth <= 900) {
+  location.replace("m.html");
+}
+</script> 
+<link rel="stylesheet" href="kpi.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+
+<body>
+
+<div class="app">
+
+<!-- LEFT -->
+<aside class="sidebar">
+  <div class="brand">
+  <img src="auth/brand2.png" alt="RareKap" class="brand-logo">
+</div>
+  <div class="nav">
+    <a class="active" onclick="setTab(this,'home')">🏠 Beranda</a>
+    <a onclick="setTab(this,'lowongan')">💼 Lowongan</a>
+    <a onclick="setTab(this,'pelatihan')">🎓 Pelatihan</a>
+    <a onclick="setTab(this,'kegiatan')">🖼️ Kegiatan</a>
+     </div>
+<div class="sidebar-logos">
+    <img src="auth/baner1.png" class="logo-banner">
+</div>
+</aside>
+
+<!-- MAIN -->
+<main class="feed" id="feed"></main>
+
+<!-- RIGHT -->
+<aside class="right">
+  <div class="logo-box">
+    <img src="auth/disnaker.png">
+    <strong>Disnakertrans Kab. Garut</strong>
+<div class="alamat-wrapper">
+  <div class="alamat-text">
+    Jalan Guntur Cendana No 1<br>
+    Haurpanggung Tarogong Kidul<br>
+    Garut 44150
+  </div>
+
+  <a href="https://maps.app.goo.gl/zJdhi7hRJkwgCPRq8" target="_blank" class="alamat-map"></a>
+</div>
+
+
+
+  </div>
+   
+  <div class="apply-status-box" onclick="loadPelamarAdmin()">
+  <div class="as-title">📥 Status Lamaran</div>
+  <div class="as-sub">Cek progres lamaran kamu di sini</div>
+</div>
+
+  <!-- RSS INFO -->
+  <div class="info-feed">
+    <h4>Informasi Resmi</h4>
+    <div id="rssBox">Memuat...</div>
+  </div>
+</aside>
+
+</div>
+
+<!-- MODAL APPLY -->
+<div class="modal" id="modal">
+  <div class="modal-box">
+
+    <!-- HEADER -->
+    <div class="modal-header">
+      <h3 id="modalTitle">Apply</h3>
+      <button class="modal-close" onclick="closeApplyModal()">✕</button>
+    </div>
+
+    <input id="nama" placeholder="Nama lengkap">
+    <textarea id="alamat" placeholder="Alamat"></textarea>
+    <input id="cv" placeholder="Link CV Google Drive">
+    <div style="display:flex;gap:10px;margin-top:6px;">
+  <button class="btn" onclick="submitApply()">Kirim</button>
+
+  <a href="auth/cv.docx" download class="btn btn-outline">
+    Download Template CV
+  </a>
+</div>
+
+
+  </div>
+</div>
+
+   
+<div class="modal" id="rssModal">
+  <div class="modal-box">
+    <h3>Informasi Resmi</h3>
+    <div id="rssModalContent"></div>
+    <button class="btn" onclick="closeRssModal()">Tutup</button>
+  </div>
+</div>
+   
+<!-- ================= HUB KAMI (ISOLATED) ================= -->
+<!-- FLOATING STATUS PELAMAR -->
+
+<div id="hubkami-fab">
+  <span class="hubkami-icon">💬</span>
+  <span class="hubkami-text">Hub Kami</span>
+</div>
+
+<div id="hubkami-overlay">
+  <div class="hubkami-panel">
+    <div class="hubkami-header">
+      <strong>Hub Kami</strong>
+      <button id="hubkami-close">✕</button>
+    </div>
+
+    <div class="hubkami-item" id="hubkami-ig">
+      📸
+      <div>
+        Instagram Resmi
+        <small>@disnakertransgarut</small>
+      </div>
+    </div>
+
+ <div class="hubkami-item" onclick="window.open('https://wa.me/6281111826205','_blank')">
+  💬
+  <div>
+    WhatsApp 
+    <small>0811-1182-6205</small>
+  </div>
+</div>
+
+<script>
+function drawLineChart(id, labels, values, color){
+  return new Chart(document.getElementById(id),{
+    type:"line",
+    data:{labels,datasets:[{data:values,borderColor:color,backgroundColor:color+"33",tension:.4,fill:true,pointRadius:4}]},
+    options:{plugins:{legend:{display:false}}}
+  });
+}
+
+function drawBarChart(id, labels, values, color){
+  return new Chart(document.getElementById(id),{
+    type:"bar",
+    data:{labels,datasets:[{data:values,backgroundColor:color,borderRadius:8}]},
+    options:{plugins:{legend:{display:false}}}
+  });
+}
+
+
+const feed = document.getElementById("feed");
+const rssBox = document.getElementById("rssBox");
+const rssModal = document.getElementById("rssModal");
+const rssModalContent = document.getElementById("rssModalContent");
+const modal = document.getElementById("modal");
+const modalTitle = document.getElementById("modalTitle");
+const nama = document.getElementById("nama");
+const alamat = document.getElementById("alamat");
+const cv = document.getElementById("cv");
+
+let slideTimer,applyType,applyId,page=1,perPage=6,cacheLowongan=[],cachePelatihan=[];
+
+
+
+/* ===== TAB ===== */
+function setTab(el,tab){
+  document.querySelectorAll(".nav a").forEach(a=>a.classList.remove("active"));
+  el.classList.add("active");
+  clearInterval(slideTimer);
+
+  feed.classList.remove("grid-2");
+  feed.innerHTML="";
+
+  if(tab==="home") home();
+  if(tab==="lowongan") loadLowongan();
+  if(tab==="pelatihan") loadPelatihan();
+  if(tab==="kegiatan") loadKegiatan();
+}
+
+
+/* ===== HOME ===== */
+function home(){
+  feed.innerHTML = `
+    <div class="card welcome">
+      <div class="card-header welcome-title">Wilujeng Sumping Wargi Garut</div>
+      <div class="card-body">
+         <b>RAREKAP</b> (Realisasi & Rekapitulasi Kegiatan Publik) adalah portal publik Disnakertrans Kabupaten Garut
+      untuk menyajikan data kinerja, kegiatan, dan layanan ketenagakerjaan
+      secara real-time dan transparan kepada masyarakat.
+      </div>
+    </div>
+  `;
+
+  // render KPI SETELAH konten utama muncul
+  if (typeof renderKPI === "function") {
+    renderKPI();
+  }
+}
+ /* ===== kpi ===== */  
+/* ================= COLOR PRESET ================= */
+const KPI_THEME = [
+  {c1:"#1e3a8a", c2:"#2563eb", icon:"👥"}, // blue
+  {c1:"#0f766e", c2:"#14b8a6", icon:"💼"}, // teal
+  {c1:"#92400e", c2:"#f59e0b", icon:"💰"}, // amber
+  {c1:"#064e3b", c2:"#22c55e", icon:"📈"}, // green
+  {c1:"#581c87", c2:"#a855f7", icon:"📊"}  // purple
+];
+
+/* ================= COUNT UP ================= */
+function animateNumber(el,target){
+  let start=0;
+  const step=Math.max(1,Math.ceil(target/40));
+  const timer=setInterval(()=>{
+    start+=step;
+    if(start>=target){
+      el.textContent=target.toLocaleString("id-ID");
+      clearInterval(timer);
+    }else{
+      el.textContent=start.toLocaleString("id-ID");
+    }
+  },20);
+}
+function initKpiFilter(kpiData){
+
+  const fKpi   = document.getElementById("filterKpi");
+  const fTahun = document.getElementById("filterTahun");
+  const fAwal  = document.getElementById("filterBulanAwal");
+  const fAkhir = document.getElementById("filterBulanAkhir");
+
+  if(!fKpi || !fTahun || !fAwal || !fAkhir) return;
+
+  fKpi.innerHTML = kpiData.map(k =>
+    `<option value="${k.form_id}">${k.label}</option>`
+  ).join("");
+
+  const tahunNow = new Date().getFullYear();
+  for(let y = tahunNow-5; y <= tahunNow+1; y++){
+    fTahun.innerHTML += `<option value="${y}">${y}</option>`;
+  }
+
+  const bulan = ["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
+  bulan.forEach((b,i)=>{
+    fAwal.innerHTML  += `<option value="${i+1}">${b}</option>`;
+    fAkhir.innerHTML += `<option value="${i+1}">${b}</option>`;
+  });
+
+  // ✅ SET DEFAULT KE TAHUN & BULAN SEKARANG
+  const now = new Date();
+  fTahun.value = now.getFullYear();
+  fAwal.value  = now.getMonth()+1;
+  fAkhir.value = now.getMonth()+1;
+
+  function update(){
+    loadTrendData(fKpi.value, fTahun.value, fAwal.value, fAkhir.value);
+  }
+
+  fKpi.onchange = update;
+  fTahun.onchange = update;
+  fAwal.onchange = update;
+  fAkhir.onchange = update;
+
+  // ✅ INI YANG BIKIN GRAFIK LANGSUNG MUNCUL
+  update();
+}
+
+
+
+/* ================= LOAD KPI ================= */
+let chartAngkaInstance = null;
+let chartUangInstance  = null;
+
+async function renderKPI(){
+  const res  = await fetch("auth/kpi_public.php");
+  const json = await res.json();
+  if(!json.success) return;
+
+  const data = json.data.filter(
+    x => x.input_type === "number" && Number(x.total_value) > 0
+  );
+  if(!data.length) return;
+
+  let html = `<div class="kpi-section"><div class="kpi-grid">`;
+
+const tahunNow = new Date().getFullYear();
+
+data.forEach((k, i) => {
+
+  /* ambil tahun dari last_update */
+  let tahunData = null;
+  if(k.last_update){
+    const m = k.last_update.match(/\d{4}/);
+    if(m) tahunData = parseInt(m[0]);
+  }
+
+  /* tampil hanya tahun berjalan */
+  const tampil = (tahunData === tahunNow) || !tahunData;
+  if(!tampil) return;
+
+  const theme = KPI_THEME[i % KPI_THEME.length];
+
+  /* bersihkan nama bidang biar gak dobel "Bid." */
+ let bidang = k.bidang_nama || "-";
+
+/* kalau belum ada prefix, tambahin "Bid. " */
+if(!/^bid/i.test(bidang)){
+  bidang = "Bid. " + bidang;
+}
+
+/* rapikan spasi */
+bidang = bidang.replace(/\s+/g,' ').trim();
+
+
+  html += `
+    <div class="kpi-card" style="--c1:${theme.c1};--c2:${theme.c2}">
+      <div class="kpi-head">
+        <div class="kpi-icon">${theme.icon}</div>
+        ${k.label}
+      </div>
+
+      <div class="kpi-value">
+        <span class="count" data-value="${k.total_value}">0</span>
+        <span class="kpi-unit">${k.unit||""}</span>
+      </div>
+
+     <div class="kpi-sub">
+  <div class="row-top">
+    <span>Total submit: ${k.total_submit}</span>
+    <span>• ${bidang}</span>
+  </div>
+  <span>Data Tahun ${tahunNow}</span>
+  <span>Update terakhir: ${k.last_update || '-'}</span>
+</div>
+
+    </div>
+  `;
+});
+
+
+ html += `
+</div>
+
+<!-- ================= CHART ANGKA ================= -->
+<div class="kpi-chart">
+  <h4>Tren Volume Per Kegiatan</h4>
+  <div class="kpi-filter">
+    <select id="filterKpiAngka"></select>
+    <select id="filterTahunAngka"></select>
+    <select id="filterBulanAwalAngka"></select>
+    <select id="filterBulanAkhirAngka"></select>
+  </div>
+  <canvas id="chartAngka" height="120"></canvas>
+</div>
+
+<!-- ================= CHART RUPIAH ================= -->
+<div class="kpi-chart">
+  <h4>Realisasi Anggaran Per Bulan (Rupiah)</h4>
+  <div class="kpi-filter">
+    <select id="filterTahunUang"></select>
+  </div>
+  <canvas id="chartUang" height="120"></canvas>
+</div>
+</div>`;
+
+
+  feed.innerHTML += html;
+   initFilterAngka(data);
+initFilterUang();
+
+
+  document.querySelectorAll(".count").forEach(el=>{
+    animateNumber(el,Number(el.dataset.value));
+  });
+
+  /* ===== GRAFIK RUPIAH DEFAULT ===== */
+  if(json.monthly && json.monthly.length){
+    const uangLabels = json.monthly.map(m =>
+      new Date(m.bulan+"-01").toLocaleString('id-ID',{month:'short',year:'numeric'})
+    );
+    const uangValues = json.monthly.map(m => Number(m.total));
+
+    if(chartUangInstance) chartUangInstance.destroy();
+    chartUangInstance = drawBarChart("chartUang", uangLabels, uangValues, "#facc15");
+  }
+
+  /* ===== DEFAULT LOAD ANGKA (TAHUN BERJALAN) ===== */
+  const now = new Date();
+}
+
+async function loadTrendData(formId, tahun, bulanAwal, bulanAkhir){
+  const res = await fetch(
+    `auth/kpi_public.php?form_id=${formId}&tahun=${tahun}&bulan_awal=${bulanAwal}&bulan_akhir=${bulanAkhir}`
+  );
+  const json = await res.json();
+  if(!json.success) return;
+
+  const labels = json.trend_angka.map(m =>
+    new Date(m.bulan+"-01").toLocaleString('id-ID',{month:'short'})
+  );
+  const values = json.trend_angka.map(m => Number(m.total));
+
+  if(chartAngkaInstance) chartAngkaInstance.destroy();
+  chartAngkaInstance = drawLineChart("chartAngka", labels, values, "#60a5fa");
+}
+function initFilterAngka(data){
+
+  const fKpi   = document.getElementById("filterKpiAngka");
+  const fTahun = document.getElementById("filterTahunAngka");
+  const fAwal  = document.getElementById("filterBulanAwalAngka");
+  const fAkhir = document.getElementById("filterBulanAkhirAngka");
+
+  /* reset isi biar gak numpuk kalau render ulang */
+  fKpi.innerHTML   = "";
+  fTahun.innerHTML = "";
+  fAwal.innerHTML  = "";
+  fAkhir.innerHTML = "";
+
+  /* isi KPI */
+  fKpi.innerHTML = data.map(k =>
+    `<option value="${k.form_id}">${k.label}</option>`
+  ).join("");
+
+  const now       = new Date();
+  const tahunNow  = now.getFullYear();
+  const bulanNow  = now.getMonth() + 1;
+
+  /* isi tahun */
+  for(let y = tahunNow-5; y <= tahunNow+1; y++){
+    fTahun.innerHTML += `<option value="${y}">${y}</option>`;
+  }
+
+  /* isi bulan */
+  const bulan = ["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
+  bulan.forEach((b,i)=>{
+    fAwal.innerHTML  += `<option value="${i+1}">${b}</option>`;
+    fAkhir.innerHTML += `<option value="${i+1}">${b}</option>`;
+  });
+
+  /* ================= DEFAULT LOGIC BENAR ================= */
+  fTahun.value = tahunNow;  // tahun berjalan
+  fAwal.value  = 1;         // JANUARI
+  fAkhir.value = bulanNow;  // BULAN SEKARANG
+  /* ======================================================= */
+
+  function update(){
+
+    /* cegah akhir < awal */
+    if(Number(fAkhir.value) < Number(fAwal.value)){
+      fAkhir.value = fAwal.value;
+    }
+
+    loadTrendData(
+      fKpi.value,
+      fTahun.value,
+      fAwal.value,
+      fAkhir.value
+    );
+  }
+
+  fKpi.onchange   = update;
+  fTahun.onchange = update;
+  fAwal.onchange  = update;
+  fAkhir.onchange = update;
+
+  update(); // load pertama langsung Januari → bulan berjalan
+}
+
+function initFilterUang(){
+  const fTahun = document.getElementById("filterTahunUang");
+  const now = new Date().getFullYear();
+
+  for(let y=now-5;y<=now+1;y++){
+    fTahun.innerHTML += `<option value="${y}" ${y===now?"selected":""}>${y}</option>`;
+  }
+
+  async function update(){
+    const res = await fetch(`auth/kpi_public.php?tahun=${fTahun.value}`);
+    const json = await res.json();
+    if(!json.success) return;
+
+    const labels = json.monthly.map(m =>
+      new Date(m.bulan+"-01").toLocaleString('id-ID',{month:'short'})
+    );
+    const values = json.monthly.map(m => Number(m.total));
+
+    if(chartUangInstance) chartUangInstance.destroy();
+    chartUangInstance = drawBarChart("chartUang", labels, values, "#facc15");
+  }
+
+  fTahun.onchange = update;
+  update(); // default tahun berjalan
+}
+
+/* ===== LOWONGAN + PAGINATION ===== */
+function loadLowongan(){
+  feed.classList.add("grid-2");
+  page = 1;
+
+  feed.innerHTML=`<div class="skeleton" style="height:120px"></div>`;
+
+  fetch("auth/lowongan_public.php")
+  .then(r=>r.json())
+  .then(d=>{
+    cacheLowongan=d;
+    renderLowongan();
+  });
+}
+
+function renderLowongan(){
+  feed.innerHTML="";
+
+  const start=(page-1)*perPage;
+  const items=cacheLowongan.slice(start,start+perPage);
+
+  items.forEach(l=>{
+    feed.innerHTML+=`
+    <div class="card">
+      <div class="card-header">${l.judul_lowongan}</div>
+      <div class="card-body">
+        <strong>${l.nama_pt}</strong><br>
+        📍 ${l.lokasi}<br>
+        ⏳ Batas: ${l.batas_waktu}<br>
+        <button class="btn" onclick="openModal('lowongan',${l.id})">Apply</button>
+      </div>
+    </div>`;
+  });
+
+  feed.innerHTML+=`
+    <div class="pagination">
+      <button onclick="page=Math.max(1,page-1);renderLowongan()">Prev</button>
+      <button onclick="page++;renderLowongan()">Next</button>
+    </div>`;
+}
+
+/* ===== PELATIHAN ===== */
+function loadPelatihan(){
+  feed.classList.add("grid-2");
+  page = 1;
+
+  feed.innerHTML=`<div class="skeleton" style="height:120px"></div>`;
+
+  fetch("auth/pelatihan_public.php")
+  .then(r=>r.json())
+  .then(rows=>{
+    cachePelatihan = rows;
+    renderPelatihan();
+  });
+}
+
+function renderPelatihan(){
+  feed.innerHTML="";
+
+  const start=(page-1)*perPage;
+  const items=cachePelatihan.slice(start,start+perPage);
+
+  items.forEach(p=>{
+    feed.innerHTML+=`
+    <div class="card">
+      <div class="card-header">${p.nama_pelatihan}</div>
+      <div class="card-body">
+        📅 ${p.tanggal_pelatihan}<br>
+        📍 ${p.lokasi}<br>
+        <button class="btn" onclick="openModal('pelatihan',${p.id})">Daftar</button>
+      </div>
+    </div>`;
+  });
+
+  feed.innerHTML+=`
+    <div class="pagination">
+      <button onclick="page=Math.max(1,page-1);renderPelatihan()">Prev</button>
+      <button onclick="page++;renderPelatihan()">Next</button>
+    </div>`;
+}
+
+/* ===== FOTO ===== */
+function loadKegiatan(){
+  feed.innerHTML = `<div class="skeleton" style="height:300px"></div>`;
+
+  fetch("auth/foto_kegiatan_list.php")
+  .then(r=>r.json())
+  .then(f=>{
+    if(!f.length){
+      feed.innerHTML = `
+        <div class="card">
+          <div class="card-body">Belum ada foto kegiatan</div>
+        </div>`;
+      return;
+    }
+
+    feed.innerHTML = ""; // kosongkan feed
+
+    f.forEach(src=>{
+      feed.innerHTML += `
+        <div class="ig-post">
+          <div class="ig-header">
+            <img src="auth/disnaker.png" class="ig-avatar">
+            <div>
+              <div class="ig-user">Disnakertrans Kab. Garut</div>
+              <div class="ig-time">Kegiatan terbaru</div>
+            </div>
+          </div>
+
+          <img src="${src}" class="ig-image">
+
+          <div class="ig-footer">
+            📍 Dokumentasi kegiatan Disnakertrans Kabupaten Garut
+          </div>
+        </div>
+      `;
+    });
+  });
+}
+
+
+/* ===== MODAL ===== */
+function openModal(type,id){
+  applyType=type;
+  applyId=id;
+
+  nama.value="";
+  alamat.value="";
+  cv.value="";
+
+  modal.classList.add("show");
+  modalTitle.innerText=type==="lowongan"?"Apply Lowongan":"Daftar Pelatihan";
+}
+
+function submitApply(){
+
+  const d = new FormData();
+  d.append("nama", nama.value);
+  d.append("alamat", alamat.value);
+  d.append("link_cv", cv.value);
+  d.append(applyType + "_id", applyId);
+
+  fetch("auth/apply_" + applyType + "_submit.php", {
+    method: "POST",
+    body: d
+  })
+  .then(()=>{
+    alert("Berhasil dikirim");
+    modal.classList.remove("show");
+  });
+}
+
+
+/* ===== RSS LOGIC (ISOLATED) ===== */
+let rssData=[], rssIndex=0, modalBatch=0, rssTimer, modalTimer;
+
+fetch("auth/informasi_publik.php")
+.then(r=>r.json())
+.then(res=>{
+  if(!res.success || !res.data.length){
+    rssBox.innerHTML="Tidak ada informasi";
+    return;
+  }
+  rssData=res.data;
+  renderRss();
+  rssTimer=setInterval(rotateRss,20000);
+});
+
+function renderRss(){
+  rssBox.innerHTML="";
+  rssData.slice(rssIndex, rssIndex+2).forEach((x,i)=>{
+    rssBox.innerHTML+=`
+      <div class="rss-item" onclick="openRssModal()">
+        ${x.isi.substring(0,70)}...
+        ${i===0?'<span class="rss-badge">BARU</span>':''}
+        <small>${x.tanggal}</small>
+      </div>`;
+  });
+}
+
+function rotateRss(){
+  rssIndex=(rssIndex+2)%rssData.length;
+  renderRss();
+}
+
+/* ===== MODAL RSS ===== */
+function openRssModal(){
+  modalBatch=0;
+  renderRssModal();
+  rssModal.classList.add("show");
+
+  modalTimer=setInterval(()=>{
+    modalBatch=(modalBatch+10)%rssData.length;
+    renderRssModal();
+  },20000);
+}
+
+function renderRssModal(){
+  rssModalContent.innerHTML="";
+  rssData.slice(modalBatch, modalBatch+10).forEach(x=>{
+    rssModalContent.innerHTML+=`
+      <div class="rss-modal-item">
+        <strong>${x.tanggal}</strong>
+        ${x.isi}
+      </div>`;
+  });
+}
+
+/* ===== modal apply===== */
+function closeRssModal(){
+  rssModal.classList.remove("show");
+  clearInterval(modalTimer);
+}
+
+/* ===== CLOSE BY BACKDROP ===== */
+rssModal.addEventListener("click",e=>{
+  if(e.target===rssModal) closeRssModal();
+});
+
+/* ===== CLOSE BY ESC ===== */
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape") closeRssModal();
+});
+function closeApplyModal(){
+  modal.classList.remove("show");
+}
+
+/* klik area luar modal */
+modal.addEventListener("click",e=>{
+  if(e.target===modal) closeApplyModal();
+});
+
+/* tombol ESC */
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape" && modal.classList.contains("show")){
+    closeApplyModal();
+  }
+});
+
+/* ===============================
+   ANTI SPAM APPLY (PER BROWSER)
+   TANPA UBAH LOGIC LAMA
+================================ */
+
+(function(){
+
+  // cek saat modal dibuka
+  const oldOpenModal = window.openModal;
+  window.openModal = function(type,id){
+    const key = `apply_${type}_${id}`;
+    if(localStorage.getItem(key)){
+      alert("Anda sudah pernah mengirim pada browser ini.");
+      return;
+    }
+    oldOpenModal(type,id);
+  };
+
+  // cegah submit dobel
+  const oldSubmitApply = window.submitApply;
+  window.submitApply = function(){
+    const key = `apply_${applyType}_${applyId}`;
+    if(localStorage.getItem(key)){
+      alert("Pengajuan sudah pernah dikirim.");
+      return;
+    }
+
+    oldSubmitApply();
+
+    // kunci browser SETELAH submit
+    localStorage.setItem(key,"1");
+  };
+
+})();
+
+
+
+/* INIT */
+window.addEventListener("load", () => {
+  home();
+});
+
+   
+   /* ===============================
+   HUB KAMI – ISOLATED SCRIPT
+   (TIDAK SENTUH KODE LAMA)
+================================ */
+
+(function(){
+
+  const fab        = document.getElementById("hubkami-fab");
+  const overlay    = document.getElementById("hubkami-overlay");
+  const closeBtn   = document.getElementById("hubkami-close");
+  const igBtn      = document.getElementById("hubkami-ig");
+  const pelamarFab = document.getElementById("pelamar-fab"); // sering null
+
+  // kalau struktur utama aja gak ada, keluar
+  if(!fab || !overlay) return;
+
+  // buka panel
+  fab.addEventListener("click", () => {
+    overlay.classList.add("show");
+  });
+
+  // tombol close (cek dulu ada gak)
+  if(closeBtn){
+    closeBtn.addEventListener("click", () => {
+      overlay.classList.remove("show");
+    });
+  }
+
+  // klik backdrop
+  overlay.addEventListener("click", e => {
+    if(e.target === overlay){
+      overlay.classList.remove("show");
+    }
+  });
+
+  // tombol instagram
+  if(igBtn){
+    igBtn.addEventListener("click", () => {
+      window.open("https://www.instagram.com/disnakertransgarut/","_blank");
+    });
+  }
+
+  // tombol pelamar admin (INI YANG BIKIN CRASH TADI)
+  if(pelamarFab){
+    pelamarFab.addEventListener("click", () => {
+      window.open("pelamar_admin.html","_blank");
+    });
+  }
+
+})();
+   
+function loadPelamarAdmin(){
+  window.location.href = "pelamar_admin.html";
+}
+
+</script>
+    
+</body>
+</html> 
